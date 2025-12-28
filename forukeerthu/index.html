@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You 🎁</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+    :root {
+        --bg: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); 
+        --primary: #ff4081;
+        --card-white: rgba(255, 255, 255, 0.98);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: 'Fredoka', sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Background Hearts */
+    .hearts-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .heart {
+        position: absolute;
+        bottom: -30px;
+        font-size: 22px;
+        animation: floatUp linear infinite;
+        opacity: 0.8;
+    }
+    @keyframes floatUp {
+        to { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Main Card */
+    .card {
+        z-index: 10;
+        width: 90%;
+        max-width: 380px;
+        min-height: 520px;
+        background: var(--card-white);
+        border-radius: 35px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        padding: 30px 20px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: all 0.4s ease;
+        position: relative;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+        line-height: 1.4;
+        color: #444;
+        margin: 15px 0;
+    }
+    
+    .message {
+        font-size: 1.1rem;
+        color: #666;
+        margin-top: 8px;
+    }
+
+    /* Images */
+    .sticker-img {
+        height: 180px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));
+        transition: transform 0.3s;
+    }
+    
+    .sticker-img:active { transform: scale(0.95); }
+
+    /* Buttons */
+    .btn-container {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 14px 35px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+        min-width: 110px;
+    }
+
+    .btn-yes {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 5px 20px rgba(255, 64, 129, 0.3);
+    }
+    
+    .btn-no {
+        background: #f0f0f0;
+        color: #555;
+    }
+
+    button:active { transform: scale(0.95); }
+
+    /* Animations */
+    .shake { animation: shake 2s infinite; cursor: pointer; }
+    @keyframes shake {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-8deg); }
+        75% { transform: rotate(8deg); }
+    }
+
+    .fade-in { animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Angry Shake for No */
+    .angry {
+        animation: angryShake 0.5s;
+    }
+    @keyframes angryShake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-10px) rotate(-5deg); }
+        50% { transform: translateX(10px) rotate(5deg); }
+        75% { transform: translateX(-10px) rotate(-5deg); }
+        100% { transform: translateX(0); }
+    }
+
+    /* --- FINAL REVEAL CONTAINER --- */
+    .final-container {
+        position: relative;
+        width: 280px;  
+        height: 350px;
+        margin: 0 auto;
+        margin-top: -20px;
+    }
+
+    /* Photo Frame: Logic Updated to hold Text */
+    .photo-frame {
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-3deg); /* Kept Alignment */
+        background: white;
+        padding: 12px 12px 0 12px; 
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        width: 180px;
+        z-index: 1; 
+        border: 1px solid #eee;
+    }
+    
+    .photo-frame img {
+        width: 100%;
+        display: block;
+        border-radius: 2px;
+    }
+
+    /* Cat Sticker: Alignment Kept Same */
+    .cat-holder {
+        position: absolute;
+        top: -55px;        
+        right: 15px;      
+        width: 140px;
+        z-index: 20;      
+        filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        transform: rotate(5deg); 
+    }
+
+    /* Text inside the polaroid */
+    .polaroid-caption {
+        font-family: 'Pacifico', cursive;
+        font-size: 1rem;
+        color: var(--primary);
+        text-align: center;
+        padding-top: 10px;
+        padding-bottom: 20px; 
+        line-height: 1;
+    }
+    
+    /* Subtext outside */
+    .final-subtext {
+   
+        position: absolute;
+        top: 350px;
+        width: 100%;
+        text-align: center;
+        font-size: 1rem;
+        color: #777;
+    }
+
+    /* Countdown */
+    .countdown-num {
+        font-size: 7rem;
+        font-family: 'Pacifico', cursive;
+        color: var(--primary);
+        animation: scaleIn 0.5s ease;
+    }
+    @keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+</style>
+</head>
+<body>
+
+    <div class="hearts-bg" id="heartsContainer"></div>
+
+    <div class="card" id="mainCard">
+        </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/audio/2024/09/13/audio_247a8df80c.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+    const card = document.getElementById("mainCard");
+    const music = document.getElementById("bgMusic");
+    const heartsContainer = document.getElementById("heartsContainer");
+
+    const assets = {
+        intro: "intro.jpg",
+        happy: "happy.jpg",
+        gift: "gift.jpg", 
+        camera: "camera.jpg",
+        sticker: "sticker.png", 
+        angry: "angry.jpg", 
+        us: "us.jpg" 
+    };
+
+    function createHearts() {
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerHTML = ["💖", "💗", "💝", "✨"][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 3 + "s"; 
+            heartsContainer.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }, 500);
+    }
+
+    function renderIntro() {
+        card.innerHTML = `
+            <div class="fade-in">
+                <img src="${assets.intro}" class="sticker-img" alt="Intro">
+                <h1>I made something special for you 💝<br>Will you see it?</h1>
+                <div class="btn-container">
+                    <button class="btn-yes" onclick="startJourney()">Yes!</button>
+                    <button class="btn-no" onclick="handleNo()">No</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function handleNo() {
+        card.innerHTML = `
+            <div class="fade-in">
+                <img src="${assets.angry}" class="sticker-img angry" alt="Angry">
+                <h1 style="color:#ff4081">Heyyy! 😾</h1>
+                <p class="message">"No" is not an option here!<br>Try again 👀</p>
+                <div class="btn-container">
+                    <button class="btn-yes" onclick="renderIntro()">Okay okay 😅</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function startJourney() {
+        music.volume = 0.5;
+        music.play().catch(e => console.log("Audio blocked"));
+
+        card.innerHTML = `
+            <div class="fade-in">
+                <img src="${assets.happy}" class="sticker-img" alt="Happy">
+                <h1>Yayyy! I knew it! 💕</h1>
+                <p class="message">I have a gift for you...</p>
+                <div class="btn-container">
+                    <button class="btn-yes" onclick="showGift()">Show Me</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function showGift() {
+        card.innerHTML = `
+            <div class="fade-in">
+                <img src="${assets.gift}" class="sticker-img shake" onclick="showCamera()" alt="Gift" style="cursor:pointer">
+                <h1>Happy New Year Kuchupuchu!! 🎆</h1>
+                <p class="message">Tap the gift box to open! 🎁</p>
+            </div>
+        `;
+    }
+
+    function showCamera() {
+        card.innerHTML = `
+            <div class="fade-in">
+                <img src="${assets.camera}" class="sticker-img" alt="Camera">
+                <h1>But first... Smile! 😄</h1>
+                <p class="message">We need a photo for this moment.</p>
+                <div class="btn-container">
+                    <button class="btn-yes" onclick="startCountdown()">Cheese! 📸</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function startCountdown() {
+        let count = 3;
+        card.innerHTML = `<div class="countdown-num">${count}</div>`;
+        
+        const timer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                card.innerHTML = `<div class="countdown-num">${count}</div>`;
+            } else {
+                clearInterval(timer);
+                revealFinal();
+            }
+        }, 1000);
+    }
+
+    function revealFinal() {
+        confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+        
+        card.innerHTML = `
+            <div class="fade-in">
+                <div class="final-container">
+                    <div class="photo-frame">
+                        <img src="${assets.us}" alt="Us">
+                        <div class="polaroid-caption">Love You Always! ❤️</div>
+                    </div>
+                    
+                    <img src="${assets.sticker}" class="cat-holder" alt="Cat Paws">
+                    
+                    
+                </div>
+                <div class="final-subtext"><b>You are my best gift of 2025 ✨</b></div>
+            </div>
+        `;
+    }
+
+
+    createHearts();
+    renderIntro();
+
+</script>
+
+</body>
+</html>
